@@ -79,4 +79,5 @@ export const EMAIL = "kokicarboma@gmail.com";
 export const WHATSAPP = "https://wa.me/381681102345";
 
 export const HERO_IMAGE = "https://images.unsplash.com/photo-1610348725531-843dff563e2c?crop=entropy&cs=srgb&fm=jpg&w=1600&q=80";
+export const HERO_IMAGE_RIGHT = "https://images.unsplash.com/photo-1579113800032-c38bd7635818?crop=entropy&cs=srgb&fm=jpg&w=1200&q=85";
 export const ABOUT_IMAGE = "https://images.unsplash.com/photo-1599138900450-3d06e89ad309?crop=entropy&cs=srgb&fm=jpg&w=1200&q=80";
