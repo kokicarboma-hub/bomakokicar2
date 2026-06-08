@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { authApi } from "../lib/api";
 
 const AuthContext = createContext(null);
 
@@ -13,47 +14,38 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem("bk_user");
-    if (stored) {
-      try {
-        setUser(JSON.parse(stored));
-      } catch (e) {
-        localStorage.removeItem("bk_user");
+    const init = async () => {
+      const token = localStorage.getItem("bk_token");
+      if (token) {
+        try {
+          const u = await authApi.me();
+          setUser(u);
+        } catch (e) {
+          localStorage.removeItem("bk_token");
+        }
       }
-    }
-    setLoading(false);
+      setLoading(false);
+    };
+    init();
   }, []);
 
-  // Mock auth - will be replaced by backend integration
   const register = async ({ name, email, password }) => {
-    const usersDb = JSON.parse(localStorage.getItem("bk_users_db") || "[]");
-    if (usersDb.find((u) => u.email === email)) {
-      throw new Error("Email je već registrovan.");
-    }
-    const newUser = { id: Date.now().toString(), name, email, password };
-    usersDb.push(newUser);
-    localStorage.setItem("bk_users_db", JSON.stringify(usersDb));
-    const sessionUser = { id: newUser.id, name, email };
-    setUser(sessionUser);
-    localStorage.setItem("bk_user", JSON.stringify(sessionUser));
-    return sessionUser;
+    const data = await authApi.register({ name, email, password });
+    localStorage.setItem("bk_token", data.token);
+    setUser(data.user);
+    return data.user;
   };
 
   const login = async ({ email, password }) => {
-    const usersDb = JSON.parse(localStorage.getItem("bk_users_db") || "[]");
-    const found = usersDb.find((u) => u.email === email && u.password === password);
-    if (!found) {
-      throw new Error("Pogrešan email ili lozinka.");
-    }
-    const sessionUser = { id: found.id, name: found.name, email: found.email };
-    setUser(sessionUser);
-    localStorage.setItem("bk_user", JSON.stringify(sessionUser));
-    return sessionUser;
+    const data = await authApi.login({ email, password });
+    localStorage.setItem("bk_token", data.token);
+    setUser(data.user);
+    return data.user;
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("bk_user");
+    localStorage.removeItem("bk_token");
   };
 
   return (

@@ -29,9 +29,10 @@ const AuthDialog = ({ open, onOpenChange, mode, setMode }) => {
       onOpenChange(false);
       setForm({ name: "", email: "", password: "" });
     } catch (err) {
+      const message = err?.response?.data?.detail || err?.message || "Došlo je do greške.";
       toast({
         title: "Greška",
-        description: err.message,
+        description: message,
         variant: "destructive",
       });
     } finally {

@@ -1,9 +1,9 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Plus, Check } from "lucide-react";
-import { products } from "../mock";
+import { products as mockProducts } from "../mock";
+import { productsApi } from "../lib/api";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../hooks/use-toast";
-import { useState } from "react";
 
 const ProductCard = ({ product }) => {
   const { addItem } = useCart();
@@ -57,6 +57,19 @@ const ProductCard = ({ product }) => {
 };
 
 const Products = () => {
+  const [products, setProducts] = useState(mockProducts);
+
+  useEffect(() => {
+    productsApi
+      .list()
+      .then((data) => {
+        if (data && data.length > 0) setProducts(data);
+      })
+      .catch(() => {
+        // fallback to mock on error
+      });
+  }, []);
+
   return (
     <section id="products" className="py-20 md:py-32 bg-white">
       <div className="max-w-7xl mx-auto px-4 md:px-8">

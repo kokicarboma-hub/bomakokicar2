@@ -101,3 +101,186 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Boma Kokičar - Serbian vegetable e-commerce platform with product catalog, shopping cart, order management, and admin dashboard"
+
+backend:
+  - task: "Health Check Endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/ returns correct response: {'message': 'Boma Kokičar API', 'status': 'ok'}"
+
+  - task: "Products API"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/products returns all 4 products (Domaća Salata, Sočni Paradajz, Hrskava Paprika, Mirisni Peršun) with correct fields (id, name, description, price, unit, image) and no _id field"
+
+  - task: "User Registration"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/auth/register successfully creates users with token and user object. Regular users have is_admin=false"
+
+  - task: "User Login"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/auth/login successfully authenticates users and returns token. Wrong password correctly returns 401"
+
+  - task: "Get Current User"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/auth/me with Bearer token returns correct user info with all required fields"
+
+  - task: "Admin User Registration"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "Initial test failed - admin user (kokicarboma@gmail.com) was registered with is_admin=false instead of true. Root cause: load_dotenv() was called AFTER importing auth_utils.py, so ADMIN_EMAIL environment variable was empty when auth_utils module initialized"
+      - working: true
+        agent: "testing"
+        comment: "FIXED - Moved load_dotenv() call before module imports in server.py. Admin user now correctly registers with is_admin=true"
+
+  - task: "Create Order (Anonymous)"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/orders creates order successfully without authentication. Returns order with id, status='nova', and created_at. Response time is fast (<0.2s) as email is sent in background via Web3Forms"
+
+  - task: "Admin Orders List"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/admin/orders correctly requires admin authentication (returns 401 without token, 403 with non-admin token). With admin token, returns list of all orders including test orders"
+
+  - task: "Admin Statistics"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/admin/stats returns correct statistics with total_orders, by_status (nova, potvrdjena, isporucena, otkazana), and total_revenue"
+
+  - task: "Admin Update Order Status"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "PATCH /api/admin/orders/{order_id}/status successfully updates order status with admin token. Returns updated order object"
+
+  - task: "Email Service Integration"
+    implemented: true
+    working: true
+    file: "/app/backend/email_service.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "Email service integrated with Web3Forms. Sends order notification emails in background (non-blocking). WEB3FORMS_KEY configured in .env"
+
+  - task: "Environment Variable Loading"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "Critical bug found: load_dotenv() was called after importing modules that depend on environment variables, causing ADMIN_EMAIL to be empty"
+      - working: true
+        agent: "testing"
+        comment: "FIXED - Moved load_dotenv() to line 12-13 (before all module imports that depend on env vars). This ensures ADMIN_EMAIL and other env vars are available when auth_utils.py initializes"
+
+frontend:
+  - task: "Frontend Testing"
+    implemented: false
+    working: "NA"
+    file: "N/A"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Frontend testing not performed as per system instructions (testing agent only tests backend)"
+
+metadata:
+  created_by: "testing_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+  last_updated: "2026-06-08T09:32:00Z"
+
+test_plan:
+  current_focus: []
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "testing"
+    message: "Completed comprehensive backend API testing. All 12 test cases passed. Found and fixed critical bug with environment variable loading order that prevented admin users from being created correctly. Backend is fully functional and ready for production."

@@ -8,6 +8,7 @@ import { User, MapPin, CheckCircle2, ArrowRight, ArrowLeft, ShoppingBag, CreditC
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../hooks/use-toast";
+import { ordersApi } from "../lib/api";
 
 const Step = ({ active, complete, label, icon: Icon, number }) => (
   <div className="flex items-center gap-2">
@@ -73,15 +74,38 @@ const OrderForm = () => {
       return;
     }
     setSubmitting(true);
-    // Mock submission - will be replaced by backend
-    await new Promise((r) => setTimeout(r, 500));
-    setSubmitting(false);
-    setSubmitted(true);
-    clearCart();
-    toast({
-      title: "Porudžbina poslata!",
-      description: "Kontaktiraćemo vas uskoro za potvrdu.",
-    });
+    try {
+      await ordersApi.create({
+        customer: {
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+          address: form.address,
+          city: form.city,
+          note: form.note,
+        },
+        items: items.map((i) => ({
+          id: i.id,
+          name: i.name,
+          price: i.price,
+          unit: i.unit,
+          quantity: i.quantity,
+        })),
+        total,
+        payment: form.payment,
+      });
+      setSubmitted(true);
+      clearCart();
+      toast({
+        title: "Porudžbina poslata!",
+        description: "Kontaktiraćemo vas uskoro za potvrdu.",
+      });
+    } catch (err) {
+      const msg = err?.response?.data?.detail || "Greška pri slanju. Pokušajte ponovo.";
+      toast({ title: "Greška", description: msg, variant: "destructive" });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const reset = () => {
