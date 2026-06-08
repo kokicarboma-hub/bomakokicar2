@@ -11,6 +11,7 @@ export const useCart = () => {
 export const CartProvider = ({ children }) => {
   const [items, setItems] = useState([]);
 
+  /* eslint-disable */
   useEffect(() => {
     const stored = localStorage.getItem("bk_cart");
     if (stored) {
@@ -21,6 +22,7 @@ export const CartProvider = ({ children }) => {
       }
     }
   }, []);
+  /* eslint-enable */
 
   useEffect(() => {
     localStorage.setItem("bk_cart", JSON.stringify(items));

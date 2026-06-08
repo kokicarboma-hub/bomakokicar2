@@ -1,5 +1,6 @@
 import React from "react";
-import { Leaf, Phone, Mail, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Leaf, Phone, Mail, MapPin, FileText } from "lucide-react";
 import { PHONE, EMAIL, LICENSE } from "../mock";
 
 const Footer = () => {
@@ -36,13 +37,21 @@ const Footer = () => {
           </div>
 
           <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-stone-500 mb-3">Načini plaćanja</h4>
-          <div className="flex md:justify-end gap-2">
+          <div className="flex md:justify-end gap-2 mb-6">
             {["Kartica", "Uplatnica", "Gotovina"].map((p) => (
               <span key={p} className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold">
                 {p}
               </span>
             ))}
           </div>
+
+          <Link
+            to="/pravila"
+            className="inline-flex items-center gap-2 text-sm text-stone-400 hover:text-orange-400 transition-colors"
+          >
+            <FileText className="w-4 h-4" />
+            Pravila korišćenja
+          </Link>
         </div>
       </div>
 

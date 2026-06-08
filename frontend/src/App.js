@@ -5,6 +5,7 @@ import { CartProvider } from "./context/CartContext";
 import { Toaster } from "./components/ui/toaster";
 import Home from "./pages/Home";
 import Admin from "./pages/Admin";
+import Terms from "./pages/Terms";
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/admin" element={<Admin />} />
+              <Route path="/pravila" element={<Terms />} />
             </Routes>
           </BrowserRouter>
           <Toaster />

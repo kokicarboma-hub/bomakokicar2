@@ -1,9 +1,11 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
+import { Checkbox } from "./ui/checkbox";
 import { User, MapPin, CheckCircle2, ArrowRight, ArrowLeft, ShoppingBag, CreditCard, Banknote, FileText, Sparkles } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
@@ -42,13 +44,16 @@ const OrderForm = () => {
     city: "",
     note: "",
     payment: "gotovina",
+    acceptTerms: false,
   });
 
+  /* eslint-disable */
   React.useEffect(() => {
     if (user) {
       setForm((f) => ({ ...f, name: user.name, email: user.email }));
     }
   }, [user]);
+  /* eslint-enable */
 
   const next = () => {
     if (step === 1) {
@@ -71,6 +76,10 @@ const OrderForm = () => {
   const submit = async () => {
     if (items.length === 0) {
       toast({ title: "Korpa je prazna", description: "Dodajte proizvode pre slanja.", variant: "destructive" });
+      return;
+    }
+    if (!form.acceptTerms) {
+      toast({ title: "Pravila korišćenja", description: "Morate prihvatiti pravila korišćenja pre slanja porudžbine.", variant: "destructive" });
       return;
     }
     setSubmitting(true);
@@ -289,11 +298,27 @@ const OrderForm = () => {
                 </div>
               )}
 
+              <div className="flex items-start gap-3 p-4 rounded-2xl border-2 border-stone-200 hover:border-stone-300 transition-colors">
+                <Checkbox
+                  id="accept-terms"
+                  checked={form.acceptTerms}
+                  onCheckedChange={(v) => setForm({ ...form, acceptTerms: !!v })}
+                  className="mt-0.5"
+                />
+                <label htmlFor="accept-terms" className="text-sm text-stone-700 cursor-pointer leading-relaxed">
+                  Prihvatam{" "}
+                  <Link to="/pravila" target="_blank" className="text-orange-600 font-semibold hover:underline">
+                    Pravila korišćenja
+                  </Link>
+                  {" "}i uslove poslovanja. Saglasan/na sam sa obradom mojih ličnih podataka u svrhu realizacije porudžbine.
+                </label>
+              </div>
+
               <div className="flex justify-between pt-4">
                 <Button onClick={prev} variant="outline" className="h-12 px-6 rounded-full font-bold">
                   <ArrowLeft className="w-4 h-4 mr-2" /> Nazad
                 </Button>
-                <Button onClick={submit} disabled={submitting || items.length === 0} className="h-12 px-8 rounded-full bg-orange-600 hover:bg-orange-700 text-white font-bold">
+                <Button onClick={submit} disabled={submitting || items.length === 0 || !form.acceptTerms} className="h-12 px-8 rounded-full bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white font-bold">
                   {submitting ? "Slanje..." : "Pošalji porudžbinu"}
                 </Button>
               </div>
